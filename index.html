@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inspeção WebAR: Motor Elétrico Industrial | Grupo 3 (MA77)</title>
+  <title>Inspeção WebAR: Motor WEG W22 IR3 Premium | Grupo 3 (MA77)</title>
   
   <!-- Folha de estilos da interface industrial (responsável: Henrique Schorck) -->
   <link rel="stylesheet" href="style.css">
@@ -17,7 +17,7 @@
   <header class="hud-header">
     <div class="header-title">
       <span class="badge-tag">MA77 | GRUPO 3</span>
-      <h1>Inspeção Técnica WebAR: Motor Industrial</h1>
+      <h1>Inspeção Técnica WebAR: Motor WEG W22</h1>
     </div>
     <div class="status-indicator" id="system-status">
       <span class="dot-online" id="status-dot"></span>
@@ -33,7 +33,7 @@
       <model-viewer 
         id="motor-viewer"
         src="assets/motor.glb"
-        alt="Modelo 3D de um Motor Elétrico Industrial Trifásico"
+        alt="Modelo 3D do Motor Elétrico WEG W22 IR3 Premium 7,5 cv"
         ar
         ar-modes="webxr scene-viewer quick-look"
         camera-controls
@@ -48,10 +48,10 @@
           <span class="hotspot-label">Caixa de Ligação</span>
         </button>
 
-        <!-- Hotspot 2: Sistema de Refrigeração -->
+        <!-- Hotspot 2: Sistema de Refrigeração IC411 (TFVE) -->
         <button type="button" class="hotspot" slot="hotspot-2" data-position="-0.35 0.55 0.0" data-normal="0 1 0" data-part="ventilacao">
           <span class="hotspot-number">2</span>
-          <span class="hotspot-label">Sistema de Refrigeração</span>
+          <span class="hotspot-label">Ventilação IC411 (TFVE)</span>
         </button>
 
         <!-- Hotspot 3: Mancais e Eixo -->
@@ -85,12 +85,12 @@
       
       <!-- Card 1: Dados Nominais do Equipamento -->
       <div class="card">
-        <h2>Dados Nominais (Linha Master)</h2>
+        <h2>Dados Nominais (Linha W22)</h2>
         <ul class="specs-list">
-          <li><strong>Modelo Referência:</strong> MAW 500 (Indução Trifásico)</li>
-          <li><strong>Potência Nominal:</strong> 1.865 kW (2.500 cv)</li>
-          <li><strong>Tensão / Frequência:</strong> 6,6 kV | 60 Hz</li>
-          <li><strong>Grau de Proteção:</strong> IP55 / IP65</li>
+          <li><strong>Modelo:</strong> W22 IR3 Premium | Carcaça L112M</li>
+          <li><strong>Potência / Polos:</strong> 5,5 kW (7,5 cv) | 4 Polos</li>
+          <li><strong>Tensão / Frequência:</strong> 3F 220/380 V | 60 Hz</li>
+          <li><strong>Refrigeração / Proteção:</strong> IC411 (TFVE) | IP55</li>
         </ul>
       </div>
 
@@ -103,19 +103,19 @@
         <div class="telemetry-grid">
           <div class="telemetry-box">
             <span class="telemetry-label">Temp. Enrolamento</span>
-            <span class="telemetry-value" id="val-temp">68.4 °C</span>
+            <span class="telemetry-value" id="val-temp">64.2 °C</span>
           </div>
           <div class="telemetry-box">
             <span class="telemetry-label">Rotação (RPM)</span>
-            <span class="telemetry-value" id="val-rpm">1.792 RPM</span>
+            <span class="telemetry-value" id="val-rpm">1750 RPM</span>
           </div>
           <div class="telemetry-box">
             <span class="telemetry-label">Vibração Mancal</span>
-            <span class="telemetry-value" id="val-vib">1.4 mm/s</span>
+            <span class="telemetry-value" id="val-vib">1.1 mm/s</span>
           </div>
           <div class="telemetry-box">
-            <span class="telemetry-label">Corrente Média</span>
-            <span class="telemetry-value" id="val-curr">194.2 A</span>
+            <span class="telemetry-label">Corrente (220V)</span>
+            <span class="telemetry-value" id="val-curr">20.2 A</span>
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@
       <div class="card highlight-card" id="inspection-card">
         <h2 id="part-title">Selecione um Ponto no Modelo 3D</h2>
         <p id="part-description">
-          Clique nos marcadores numerados (1 a 4) sobre o motor 3D para visualizar os procedimentos de manutenção preventiva, especificações técnicas e requisitos de segurança.
+          Clique nos marcadores numerados (1 a 4) sobre o motor W22 3D para visualizar os procedimentos de manutenção preventiva, especificações técnicas e requisitos de segurança.
         </p>
         <div class="inspection-checklist" id="part-checklist"></div>
       </div>

@@ -1,48 +1,48 @@
 /**
  * Script de Interatividade WebAR, Controle de Câmera e Telemetria IoT
- * Projeto: Inspeção Técnica de Motor Elétrico Industrial
+ * Projeto: Inspeção Técnica de Motor Elétrico WEG W22 IR3 Premium (7,5 cv)
  * Equipe: Grupo 3 (Turma MA77)
  */
 
 // Base de dados técnica vinculada a cada ponto de inspeção (Hotspots 1 a 4)
 const technicalData = {
   "caixa-ligacao": {
-    title: "1. Caixa de Ligação (Média Tensão: 6,6 kV)",
-    description: "Compartimento blindado responsável pela conexão dos cabos de alimentação trifásica ao estator. Possui isoladores de porcelana ou epóxi e sensores de temperatura PT-100.",
+    title: "1. Caixa de Ligação (Baixa Tensão: 220/380 V)",
+    description: "Compartimento com 6 terminais para fechamento em triângulo (220 V / 20,2 A) ou estrela (380 V / 11,7 A), equipado com sistema de isolamento WISE.",
     checklist: [
-      "Verificar aperto dos terminais com torquímetro calibrado.",
-      "Inspecionar integridade das borrachas de vedação (Grau IP55).",
-      "Realizar ensaio de resistência de isolamento com megôhmetro."
+      "Conferir fechamento dos bornes conforme tensão da rede (220 V ou 380 V).",
+      "Inspecionar integridade do anel de vedação da tampa (Grau IP55).",
+      "Medir resistência de isolamento do estator com megôhmetro (500 V CC)."
     ],
     cameraOrbit: "35deg 65deg 2.2m"
   },
   "ventilacao": {
-    title: "2. Sistema de Refrigeração e Trocador de Calor",
-    description: "Conjunto de ventilação forçada ar-ar responsável pela dissipação térmica do estator e do rotor durante operação contínua em regime S1.",
+    title: "2. Sistema de Ventilação IC411 (TFVE)",
+    description: "Motor Totalmente Fechado com Ventilação Externa (TFVE). A tampa defletora direciona o fluxo de ar sobre as aletas da carcaça L112M para dissipação térmica.",
     checklist: [
-      "Limpar aletas e dutos de passagem de ar para evitar sobreaquecimento.",
-      "Verificar sentido de rotação e balanceamento da ventoinha.",
-      "Monitorar diferencial de temperatura entre entrada e saída de ar."
+      "Remover poeira e obstruções da grade da tampa defletora e das aletas.",
+      "Verificar fixação da ventoinha no eixo traseiro e ausência de atrito.",
+      "Conferir nível de ruído nominal (aproximadamente 56 dB(A))."
     ],
     cameraOrbit: "-45deg 60deg 2.4m"
   },
   "mancais": {
     title: "3. Mancais de Rolamento e Ponta de Eixo",
-    description: "Suportam os esforços radiais e axiais do rotor. Equipados com sistema de relubrificação automática e sensores de vibração triaxial.",
+    description: "Rolamentos rígidos de esferas blindados (ZZ) projetados para suportar cargas radiais e axiais na carcaça 112M em regime contínuo (S1).",
     checklist: [
-      "Checar nível e qualidade da graxa (poliureia de alta temperatura).",
-      "Analisar espectro de vibração (limite máximo de 2,8 mm/s RMS).",
-      "Verificar alinhamento a laser entre o eixo do motor e a carga."
+      "Monitorar temperatura externa das tampas dianteira e traseira.",
+      "Analisar espectro de vibração global (limite recomendado: 1,8 mm/s RMS).",
+      "Verificar alinhamento da polia ou acoplamento na ponta de eixo."
     ],
     cameraOrbit: "85deg 75deg 2.0m"
   },
   "seguranca": {
     title: "4. Procedimento de Segurança (NR-10 e LOTO)",
-    description: "Protocolo obrigatório de Bloqueio e Etiquetagem (Lockout/Tagout) antes de qualquer intervenção mecânica ou elétrica no equipamento.",
+    description: "Protocolo obrigatório de Bloqueio e Etiquetagem (Lockout/Tagout) antes de qualquer intervenção elétrica ou mecânica no motor.",
     checklist: [
-      "Desenergizar disjuntor principal na subestação e aplicar cadeado LOTO.",
-      "Confirmar ausência de tensão com detector homologado para 6,6 kV.",
-      "Aterrar temporariamente os terminais antes do contato físico."
+      "Desligar disjuntor motor/contator no painel e instalar cadeado LOTO.",
+      "Testar ausência de tensão entre fases (L1, L2, L3) e terra na caixa de ligação.",
+      "Aguardar parada completa do rotor antes de remover a tampa defletora."
     ],
     cameraOrbit: "0deg 80deg 2.3m"
   }
@@ -114,7 +114,7 @@ btnResetCamera.addEventListener("click", () => {
 });
 
 /**
- * Atualiza periodicamente os valores simulados dos sensores IoT
+ * Atualiza periodicamente os valores simulados dos sensores IoT (WEGscan)
  */
 function updateTelemetry() {
   const tempEl = document.getElementById("val-temp");
@@ -123,11 +123,11 @@ function updateTelemetry() {
   const currEl = document.getElementById("val-curr");
 
   if (!isAlertMode) {
-    // Leitura em condição normal de operação
-    const temp = (68 + Math.random() * 1.5).toFixed(1);
-    const rpm = Math.floor(1790 + Math.random() * 5);
-    const vib = (1.3 + Math.random() * 0.3).toFixed(1);
-    const curr = (193 + Math.random() * 3).toFixed(1);
+    // Leitura em condição normal de operação para W22 7,5 cv 4P (1750 RPM / 20,2 A)
+    const temp = (63.5 + Math.random() * 1.5).toFixed(1);
+    const rpm = Math.floor(1748 + Math.random() * 5);
+    const vib = (1.0 + Math.random() * 0.3).toFixed(1);
+    const curr = (19.8 + Math.random() * 0.7).toFixed(1);
 
     tempEl.textContent = `${temp} °C`;
     tempEl.style.color = "#f8fafc";
@@ -135,14 +135,16 @@ function updateTelemetry() {
     vibEl.textContent = `${vib} mm/s`;
     vibEl.style.color = "#f8fafc";
     currEl.textContent = `${curr} A`;
+    currEl.style.color = "#f8fafc";
   } else {
-    // Leitura simulando falha crítica de sobreaquecimento e vibração
-    tempEl.textContent = "112.8 °C (CRÍTICO)";
+    // Leitura simulando sobrecarga e alta vibração no mancal
+    tempEl.textContent = "108.5 °C (CRÍTICO)";
     tempEl.style.color = "#ef4444";
-    rpmEl.textContent = "1.765 RPM";
-    vibEl.textContent = "4.9 mm/s (ALTO)";
+    rpmEl.textContent = "1712 RPM";
+    vibEl.textContent = "4.2 mm/s (ALTO)";
     vibEl.style.color = "#ef4444";
-    currEl.textContent = "228.5 A";
+    currEl.textContent = "25.4 A (SOBRECARGA)";
+    currEl.style.color = "#ef4444";
   }
 }
 
@@ -154,7 +156,7 @@ btnSimulateFault.addEventListener("click", () => {
 
   if (isAlertMode) {
     statusDot.classList.add("dot-alert");
-    statusText.textContent = "Alerta: Sobreaquecimento / Vibração";
+    statusText.textContent = "Alerta: Sobrecarga / Vibração";
     btnSimulateFault.textContent = "Normalizar Sistema";
   } else {
     statusDot.classList.remove("dot-alert");
