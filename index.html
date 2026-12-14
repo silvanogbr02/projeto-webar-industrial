@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspeção WebAR: Motor Elétrico Industrial | Grupo 3 (MA77)</title>
+  
+  <!-- Folha de estilos da interface industrial (responsável: Henrique Schorck) -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Biblioteca oficial Google Model-Viewer para renderização 3D e WebAR -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+  <!-- Cabeçalho superior com identificação da equipe e status do sistema -->
+  <header class="hud-header">
+    <div class="header-title">
+      <span class="badge-tag">MA77 | GRUPO 3</span>
+      <h1>Inspeção Técnica WebAR: Motor Industrial</h1>
+    </div>
+    <div class="status-indicator" id="system-status">
+      <span class="dot-online" id="status-dot"></span>
+      <span id="status-text">Sistema Operacional (Normal)</span>
+    </div>
+  </header>
+
+  <!-- Área principal: visualizador 3D/AR à esquerda e painel técnico à direita -->
+  <main class="workspace">
+    
+    <!-- Visualizador 3D com suporte nativo a WebXR, Scene Viewer (Android) e Quick Look (iOS) -->
+    <section class="viewer-container">
+      <model-viewer 
+        id="motor-viewer"
+        src="assets/motor.glb"
+        alt="Modelo 3D de um Motor Elétrico Industrial Trifásico"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        camera-controls
+        auto-rotate
+        shadow-intensity="1"
+        exposure="1"
+        environment-image="neutral">
+
+        <!-- Hotspot 1: Caixa de Ligação -->
+        <button type="button" class="hotspot" slot="hotspot-1" data-position="0.25 0.45 0.15" data-normal="0 1 0" data-part="caixa-ligacao">
+          <span class="hotspot-number">1</span>
+          <span class="hotspot-label">Caixa de Ligação</span>
+        </button>
+
+        <!-- Hotspot 2: Sistema de Refrigeração -->
+        <button type="button" class="hotspot" slot="hotspot-2" data-position="-0.35 0.55 0.0" data-normal="0 1 0" data-part="ventilacao">
+          <span class="hotspot-number">2</span>
+          <span class="hotspot-label">Sistema de Refrigeração</span>
+        </button>
+
+        <!-- Hotspot 3: Mancais e Eixo -->
+        <button type="button" class="hotspot" slot="hotspot-3" data-position="0.55 0.20 0.0" data-normal="1 0 0" data-part="mancais">
+          <span class="hotspot-number">3</span>
+          <span class="hotspot-label">Mancais e Eixo</span>
+        </button>
+
+        <!-- Hotspot 4: Segurança NR-10 e LOTO -->
+        <button type="button" class="hotspot" slot="hotspot-4" data-position="0.0 0.15 0.35" data-normal="0 0 1" data-part="seguranca">
+          <span class="hotspot-number">4</span>
+          <span class="hotspot-label">Norma NR-10 / LOTO</span>
+        </button>
+
+        <!-- Botão customizado para ativar a Realidade Aumentada no dispositivo móvel -->
+        <button type="button" slot="ar-button" id="ar-button" class="btn-ar">
+          Visualizar no Ambiente (AR)
+        </button>
+
+      </model-viewer>
+
+      <!-- Barra inferior de controle da câmera 3D -->
+      <div class="viewer-controls">
+        <button type="button" id="btn-toggle-rotate" class="btn-control">Pausar Rotação</button>
+        <button type="button" id="btn-reset-camera" class="btn-control">Resetar Câmera</button>
+      </div>
+    </section>
+
+    <!-- Painel lateral com dados nominais, telemetria IoT e checklist de inspeção -->
+    <aside class="info-panel">
+      
+      <!-- Card 1: Dados Nominais do Equipamento -->
+      <div class="card">
+        <h2>Dados Nominais (Linha Master)</h2>
+        <ul class="specs-list">
+          <li><strong>Modelo Referência:</strong> MAW 500 (Indução Trifásico)</li>
+          <li><strong>Potência Nominal:</strong> 1.865 kW (2.500 cv)</li>
+          <li><strong>Tensão / Frequência:</strong> 6,6 kV | 60 Hz</li>
+          <li><strong>Grau de Proteção:</strong> IP55 / IP65</li>
+        </ul>
+      </div>
+
+      <!-- Card 2: Monitoramento IoT Simulado -->
+      <div class="card">
+        <div class="card-header-flex">
+          <h2>Monitoramento IoT (Tempo Real)</h2>
+          <button type="button" id="btn-simulate-fault" class="btn-small">Simular Alerta</button>
+        </div>
+        <div class="telemetry-grid">
+          <div class="telemetry-box">
+            <span class="telemetry-label">Temp. Enrolamento</span>
+            <span class="telemetry-value" id="val-temp">68.4 °C</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="telemetry-label">Rotação (RPM)</span>
+            <span class="telemetry-value" id="val-rpm">1.792 RPM</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="telemetry-label">Vibração Mancal</span>
+            <span class="telemetry-value" id="val-vib">1.4 mm/s</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="telemetry-label">Corrente Média</span>
+            <span class="telemetry-value" id="val-curr">194.2 A</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Painel Dinâmico de Inspeção (atualizado ao clicar nos hotspots) -->
+      <div class="card highlight-card" id="inspection-card">
+        <h2 id="part-title">Selecione um Ponto no Modelo 3D</h2>
+        <p id="part-description">
+          Clique nos marcadores numerados (1 a 4) sobre o motor 3D para visualizar os procedimentos de manutenção preventiva, especificações técnicas e requisitos de segurança.
+        </p>
+        <div class="inspection-checklist" id="part-checklist"></div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Rodapé com identificação da equipe -->
+  <footer class="hud-footer">
+    <p>Desenvolvido por: Gabriel Silvano da Silva, Henrique Schorck, Igor Jose Munczeski e Jean Vitor Dias Rachor | Turma MA77</p>
+  </footer>
+
+  <!-- Lógica de interatividade e telemetria (responsável: Gabriel Silvano) -->
+  <script src="script.js"></script>
+</body>
+</html>

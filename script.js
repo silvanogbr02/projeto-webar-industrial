@@ -1,0 +1,174 @@
+/**
+ * Script de Interatividade WebAR, Controle de Câmera e Telemetria IoT
+ * Projeto: Inspeção Técnica de Motor Elétrico Industrial
+ * Equipe: Grupo 3 (Turma MA77)
+ */
+
+// Base de dados técnica vinculada a cada ponto de inspeção (Hotspots 1 a 4)
+const technicalData = {
+  "caixa-ligacao": {
+    title: "1. Caixa de Ligação (Média Tensão: 6,6 kV)",
+    description: "Compartimento blindado responsável pela conexão dos cabos de alimentação trifásica ao estator. Possui isoladores de porcelana ou epóxi e sensores de temperatura PT-100.",
+    checklist: [
+      "Verificar aperto dos terminais com torquímetro calibrado.",
+      "Inspecionar integridade das borrachas de vedação (Grau IP55).",
+      "Realizar ensaio de resistência de isolamento com megôhmetro."
+    ],
+    cameraOrbit: "35deg 65deg 2.2m"
+  },
+  "ventilacao": {
+    title: "2. Sistema de Refrigeração e Trocador de Calor",
+    description: "Conjunto de ventilação forçada ar-ar responsável pela dissipação térmica do estator e do rotor durante operação contínua em regime S1.",
+    checklist: [
+      "Limpar aletas e dutos de passagem de ar para evitar sobreaquecimento.",
+      "Verificar sentido de rotação e balanceamento da ventoinha.",
+      "Monitorar diferencial de temperatura entre entrada e saída de ar."
+    ],
+    cameraOrbit: "-45deg 60deg 2.4m"
+  },
+  "mancais": {
+    title: "3. Mancais de Rolamento e Ponta de Eixo",
+    description: "Suportam os esforços radiais e axiais do rotor. Equipados com sistema de relubrificação automática e sensores de vibração triaxial.",
+    checklist: [
+      "Checar nível e qualidade da graxa (poliureia de alta temperatura).",
+      "Analisar espectro de vibração (limite máximo de 2,8 mm/s RMS).",
+      "Verificar alinhamento a laser entre o eixo do motor e a carga."
+    ],
+    cameraOrbit: "85deg 75deg 2.0m"
+  },
+  "seguranca": {
+    title: "4. Procedimento de Segurança (NR-10 e LOTO)",
+    description: "Protocolo obrigatório de Bloqueio e Etiquetagem (Lockout/Tagout) antes de qualquer intervenção mecânica ou elétrica no equipamento.",
+    checklist: [
+      "Desenergizar disjuntor principal na subestação e aplicar cadeado LOTO.",
+      "Confirmar ausência de tensão com detector homologado para 6,6 kV.",
+      "Aterrar temporariamente os terminais antes do contato físico."
+    ],
+    cameraOrbit: "0deg 80deg 2.3m"
+  }
+};
+
+// Mapeamento dos elementos da interface (DOM)
+const modelViewer = document.getElementById("motor-viewer");
+const hotspots = document.querySelectorAll(".hotspot");
+const partTitle = document.getElementById("part-title");
+const partDescription = document.getElementById("part-description");
+const partChecklist = document.getElementById("part-checklist");
+
+const btnToggleRotate = document.getElementById("btn-toggle-rotate");
+const btnResetCamera = document.getElementById("btn-reset-camera");
+const btnSimulateFault = document.getElementById("btn-simulate-fault");
+
+// Estados de controle da visualização 3D e da simulação IoT
+let isRotating = true;
+let isAlertMode = false;
+
+/**
+ * Exibe os detalhes técnicos do hotspot selecionado no painel lateral
+ * e reposiciona a câmera 3D para o ângulo correspondente.
+ */
+function selectPart(partKey, clickedButton) {
+  const info = technicalData[partKey];
+  if (!info) return;
+
+  // Destaca visualmente apenas o botão clicado
+  hotspots.forEach((btn) => btn.classList.remove("active"));
+  clickedButton.classList.add("active");
+
+  // Atualiza título, descrição e lista de verificação no card lateral
+  partTitle.textContent = info.title;
+  partDescription.textContent = info.description;
+
+  const listItems = info.checklist.map((item) => `<li>${item}</li>`).join("");
+  partChecklist.innerHTML = `<ul>${listItems}</ul>`;
+
+  // Pausa a rotação automática e direciona a câmera para a peça
+  modelViewer.autoRotate = false;
+  isRotating = false;
+  btnToggleRotate.textContent = "Retomar Rotação";
+  modelViewer.cameraOrbit = info.cameraOrbit;
+}
+
+// Registra o evento de clique em cada hotspot 3D
+hotspots.forEach((button) => {
+  button.addEventListener("click", () => {
+    const partKey = button.getAttribute("data-part");
+    selectPart(partKey, button);
+  });
+});
+
+// Alterna entre pausar e retomar a rotação automática do motor
+btnToggleRotate.addEventListener("click", () => {
+  isRotating = !isRotating;
+  modelViewer.autoRotate = isRotating;
+  btnToggleRotate.textContent = isRotating ? "Pausar Rotação" : "Retomar Rotação";
+});
+
+// Restaura a posição inicial da câmera e limpa a seleção ativa
+btnResetCamera.addEventListener("click", () => {
+  hotspots.forEach((btn) => btn.classList.remove("active"));
+  modelViewer.cameraOrbit = "0deg 75deg auto";
+  modelViewer.autoRotate = true;
+  isRotating = true;
+  btnToggleRotate.textContent = "Pausar Rotação";
+});
+
+/**
+ * Atualiza periodicamente os valores simulados dos sensores IoT
+ */
+function updateTelemetry() {
+  const tempEl = document.getElementById("val-temp");
+  const rpmEl = document.getElementById("val-rpm");
+  const vibEl = document.getElementById("val-vib");
+  const currEl = document.getElementById("val-curr");
+
+  if (!isAlertMode) {
+    // Leitura em condição normal de operação
+    const temp = (68 + Math.random() * 1.5).toFixed(1);
+    const rpm = Math.floor(1790 + Math.random() * 5);
+    const vib = (1.3 + Math.random() * 0.3).toFixed(1);
+    const curr = (193 + Math.random() * 3).toFixed(1);
+
+    tempEl.textContent = `${temp} °C`;
+    tempEl.style.color = "#f8fafc";
+    rpmEl.textContent = `${rpm} RPM`;
+    vibEl.textContent = `${vib} mm/s`;
+    vibEl.style.color = "#f8fafc";
+    currEl.textContent = `${curr} A`;
+  } else {
+    // Leitura simulando falha crítica de sobreaquecimento e vibração
+    tempEl.textContent = "112.8 °C (CRÍTICO)";
+    tempEl.style.color = "#ef4444";
+    rpmEl.textContent = "1.765 RPM";
+    vibEl.textContent = "4.9 mm/s (ALTO)";
+    vibEl.style.color = "#ef4444";
+    currEl.textContent = "228.5 A";
+  }
+}
+
+// Alterna entre operação normal e modo de alerta IoT
+btnSimulateFault.addEventListener("click", () => {
+  isAlertMode = !isAlertMode;
+  const statusDot = document.getElementById("status-dot");
+  const statusText = document.getElementById("status-text");
+
+  if (isAlertMode) {
+    statusDot.classList.add("dot-alert");
+    statusText.textContent = "Alerta: Sobreaquecimento / Vibração";
+    btnSimulateFault.textContent = "Normalizar Sistema";
+  } else {
+    statusDot.classList.remove("dot-alert");
+    statusText.textContent = "Sistema Operacional (Normal)";
+    btnSimulateFault.textContent = "Simular Alerta";
+  }
+  updateTelemetry();
+});
+
+// Tratamento de erro caso o arquivo assets/motor.glb ainda não tenha sido carregado
+modelViewer.addEventListener("error", () => {
+  partTitle.textContent = "Aguardando Modelo 3D (assets/motor.glb)";
+  partDescription.textContent = "Verifique se o arquivo motor.glb foi adicionado dentro da pasta assets/ do repositório no GitHub.";
+});
+
+// Executa a atualização da telemetria a cada 2,5 segundos
+setInterval(updateTelemetry, 2500);
